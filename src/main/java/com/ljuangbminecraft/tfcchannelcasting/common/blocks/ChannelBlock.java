@@ -14,7 +14,9 @@ import net.dries007.tfc.common.blocks.devices.CrucibleBlock;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -110,6 +112,19 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random)
+    {
+        boolean powered = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+
+        if (!powered)
+            return;
+
+        activate(level, pos);
+
+        level.scheduleTick(pos, this, 20);
+    }
+
+    @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid)
     {
         // On destroy, notify source channel that all flows going through this
@@ -158,15 +173,20 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     @Override
     public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving)
     {
-        boolean flag = pLevel.hasNeighborSignal(pPos) || pLevel.hasNeighborSignal(pPos.above());
-        boolean flag1 = pState.getValue(TRIGGERED);
-        if (flag && !flag1)
+        if (pLevel.isClientSide)
+            return;
+
+        boolean powered = pLevel.hasNeighborSignal(pPos) || pLevel.hasNeighborSignal(pPos.above());
+        boolean triggered = pState.getValue(TRIGGERED);
+
+        if (powered && !triggered)
         {
             activate(pLevel, pPos);
-            pLevel.setBlock(pPos, pState.setValue(TRIGGERED, Boolean.valueOf(true)), 4);
-        } else if (!flag && flag1)
+            pLevel.setBlock(pPos, pState.setValue(TRIGGERED, true), 4);
+            pLevel.scheduleTick(pPos, this, 20);
+        } else if (!powered && triggered)
         {
-            pLevel.setBlock(pPos, pState.setValue(TRIGGERED, Boolean.valueOf(false)), 4);
+            pLevel.setBlock(pPos, pState.setValue(TRIGGERED, false), 4);
         }
     }
 
