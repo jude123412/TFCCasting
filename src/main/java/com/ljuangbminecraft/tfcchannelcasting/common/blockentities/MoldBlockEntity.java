@@ -349,12 +349,8 @@ public class MoldBlockEntity extends TickableInventoryBlockEntity<MoldBlockEntit
     @Nonnull
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        if (cap == Capabilities.FLUID) {
-            return sidedFluidInventory.getSidedHandler(side).cast();
-        }
-        if (cap == HeatCapability.BLOCK_CAPABILITY) {
-            return sidedHeatInventory.getSidedHandler(side).cast();
-        }
+        if (cap == Capabilities.FLUID) return LazyOptional.empty();
+        if (cap == HeatCapability.BLOCK_CAPABILITY) return sidedHeatInventory.getSidedHandler(side).cast();
         return super.getCapability(cap, side);
     }
 
