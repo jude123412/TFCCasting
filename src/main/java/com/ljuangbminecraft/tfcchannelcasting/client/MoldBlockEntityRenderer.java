@@ -2,13 +2,10 @@ package com.ljuangbminecraft.tfcchannelcasting.client;
 
 import static com.ljuangbminecraft.tfcchannelcasting.TFCChannelCasting.MOD_ID;
 
-import java.util.Optional;
-
 import com.ljuangbminecraft.tfcchannelcasting.common.blockentities.MoldBlockEntity;
-import com.ljuangbminecraft.tfcchannelcasting.common.items.TFCCCItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import java.util.Optional;
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.common.capabilities.MoldLike;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
@@ -21,7 +18,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
@@ -47,7 +43,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldBlockEnt
                 FluidRenderHelpers.renderFlowCenter(poseStack, builder, sprite, color, combinedLight, combinedOverlay);
             }
         }
-        
+
         ItemStack moldStack = mold.getMoldStack();
         MoldLike moldItem = MoldLike.get(moldStack);
         if (moldItem != null)
@@ -58,8 +54,7 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldBlockEnt
             if (mold.getOutputStack().isEmpty())
             {
                 fillPercent = ((float) fluidInTank.getAmount()) / moldItem.getTankCapacity(0);
-            }
-            else // If there is output, assume fillPercent is 1
+            } else // If there is output, assume fillPercent is 1
             {
                 fillPercent = 1;
             }
@@ -70,51 +65,43 @@ public class MoldBlockEntityRenderer implements BlockEntityRenderer<MoldBlockEnt
                 if (mold.getOutputStack().isEmpty())
                 {
                     optMetal = Optional.of(Metal.get(fluidInTank.getFluid()));
-                }
-                else
+                } else
                 {
                     // It is possible that the output stack
                     // does not have a heating recipe, in which case
                     // we cannot render anything :(
                     HeatingRecipe recipe = HeatingRecipe.getRecipe(mold.getOutputStack());
-                    optMetal = Optional.ofNullable( recipe == null ? null : Metal.get(recipe.getDisplayOutputFluid().getFluid()));
+                    optMetal = Optional.ofNullable(recipe == null ? null : Metal.get(recipe.getDisplayOutputFluid().getFluid()));
                 }
 
-                optMetal.ifPresent(
-                    metal -> {
-                        if (moldItem.getTemperature() < metal.getMeltTemperature())
-                        {
-                            TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(metal.getSoftTextureId());
+                optMetal.ifPresent(metal -> {
+                    if (moldItem.getTemperature() < metal.getMeltTemperature())
+                    {
+                        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(RenderHelpers.BLOCKS_ATLAS).apply(metal.getSoftTextureId());
 
-                            RenderHelpers.renderTexturedQuads(
-                                poseStack, builder, sprite, combinedLight, combinedOverlay, 
-                                RenderHelpers.getYVertices(2f / 16, 1f / 16, 2f / 16, 14f / 16, (1 + fillPercent*0.95f)/16, 14f / 16), 
+                        RenderHelpers.renderTexturedQuads(poseStack, builder, sprite, combinedLight, combinedOverlay,
+                                RenderHelpers.getYVertices(2f / 16, 1f / 16, 2f / 16, 14f / 16, (1 + fillPercent * 0.95f) / 16, 14f / 16),
                                 16f * (14f / 16 - 2f / 16), 16f * (14f / 16 - 2f / 16), 0, 0, 1, true);
-                        }
-                        else // fluid
-                        {
-                            RenderHelpers.renderFluidFace(poseStack, fluidInTank, buffer, 2f / 16, 2f / 16, 14f / 16, 14f / 16, (1 + fillPercent*0.95f)/16, combinedOverlay, combinedLight);
-                        }
+                    } else // fluid
+                    {
+                        RenderHelpers.renderFluidFace(poseStack, fluidInTank, buffer, 2f / 16, 2f / 16, 14f / 16, 14f / 16, (1 + fillPercent * 0.95f) / 16,
+                                combinedOverlay, combinedLight);
                     }
-                );
+                });
                 // Solid!
-                
+
             }
 
             // Render the mold
             poseStack.pushPose();
             ResourceLocation moldLocation = ForgeRegistries.ITEMS.getKey(moldStack.getItem());
-            ResourceLocation modelLocation = new ResourceLocation(
-                MOD_ID,
-                "mold/" + moldLocation.getNamespace() + "/" + moldLocation.getPath()
-            );
+            ResourceLocation modelLocation = new ResourceLocation(MOD_ID, "mold/" + moldLocation.getNamespace() + "/" + moldLocation.getPath());
             BakedModel model = Minecraft.getInstance().getModelManager().getModel(modelLocation);
             if (model != null)
             {
-                Minecraft.getInstance().getItemRenderer().renderModelLists(
-                    model, ItemStack.EMPTY, combinedLight, combinedOverlay, poseStack, builder);
+                Minecraft.getInstance().getItemRenderer().renderModelLists(model, ItemStack.EMPTY, combinedLight, combinedOverlay, poseStack, builder);
             }
             poseStack.popPose();
-        }        
+        }
     }
 }

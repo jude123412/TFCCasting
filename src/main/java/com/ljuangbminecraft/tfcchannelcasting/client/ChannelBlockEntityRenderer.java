@@ -1,10 +1,8 @@
 package com.ljuangbminecraft.tfcchannelcasting.client;
 
-
 import com.ljuangbminecraft.tfcchannelcasting.common.blockentities.ChannelBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import net.dries007.tfc.client.RenderHelpers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,7 +22,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
         {
             return;
         }
-        
+
         Fluid fluid = ForgeRegistries.FLUIDS.getValue(channel.getFluid());
         var texture = IClientFluidTypeExtensions.of(fluid.getFluidType()).getFlowingTexture();
         int color = RenderHelpers.getFluidColor(fluid);
@@ -33,6 +31,7 @@ public class ChannelBlockEntityRenderer implements BlockEntityRenderer<ChannelBl
         VertexConsumer builder = buffer.getBuffer(RenderType.cutout());
 
         FluidRenderHelpers.renderFlowCenter(poseStack, builder, sprite, color, combinedLight, combinedOverlay);
-        FluidRenderHelpers.renderFlow(poseStack, builder, sprite, color, combinedLight, combinedOverlay, channel.getFlowSource(), channel.isConnectedToAnotherChannel());
+        FluidRenderHelpers.renderFlow(poseStack, builder, sprite, color, combinedLight, combinedOverlay, channel.getFlowSource(),
+                channel.isConnectedToAnotherChannel());
     }
 }

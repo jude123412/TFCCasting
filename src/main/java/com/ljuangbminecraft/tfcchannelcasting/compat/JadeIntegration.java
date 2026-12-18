@@ -1,5 +1,8 @@
 package com.ljuangbminecraft.tfcchannelcasting.compat;
 
+import net.dries007.tfc.compat.jade.common.BlockEntityTooltip;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -7,10 +10,6 @@ import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
-
-import net.dries007.tfc.compat.jade.common.BlockEntityTooltip;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 
 @WailaPlugin
 public class JadeIntegration implements IWailaPlugin
@@ -23,7 +22,8 @@ public class JadeIntegration implements IWailaPlugin
 
     private void register(IWailaClientRegistration registry, ResourceLocation name, BlockEntityTooltip blockEntityTooltip, Class<? extends Block> block)
     {
-        registry.registerBlockComponent(new IBlockComponentProvider() {
+        registry.registerBlockComponent(new IBlockComponentProvider()
+        {
             @Override
             public void appendTooltip(ITooltip tooltip, BlockAccessor access, IPluginConfig config)
             {

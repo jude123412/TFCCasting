@@ -1,11 +1,9 @@
 package com.ljuangbminecraft.tfcchannelcasting.common.blocks;
 
-import java.util.Map;
-import java.util.Optional;
-
 import com.ljuangbminecraft.tfcchannelcasting.common.ChannelFlow;
 import com.ljuangbminecraft.tfcchannelcasting.common.blockentities.TFCCCBlockEntities;
-
+import java.util.Map;
+import java.util.Optional;
 import net.dries007.tfc.common.blockentities.CrucibleBlockEntity;
 import net.dries007.tfc.common.blockentities.TFCBlockEntities;
 import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
@@ -31,7 +29,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -40,7 +37,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
 {
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
-        .filter(facing -> facing.getKey() != Direction.UP).collect(Util.toMap());
+            .filter(facing -> facing.getKey() != Direction.UP).collect(Util.toMap());
 
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -50,19 +47,19 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
 
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
     public static final BooleanProperty WITH_METAL = BooleanProperty.create("with_metal");
-    
+
     private static final VoxelShape[] SHAPES = new VoxelShape[16];
 
     static
     {
-        final VoxelShape base  = box(5.0D, 0.0D, 5.0D, 11.0D, 5.0D, 11.0D);
+        final VoxelShape base = box(5.0D, 0.0D, 5.0D, 11.0D, 5.0D, 11.0D);
 
-        final VoxelShape east  = box(11.0D, 0.0D, 5.0D,  16.0D, 5.0D, 11.0D);
-        final VoxelShape south = box(5.0D,  0.0D, 11.0D, 11.0D, 5.0D, 16.0D);
-        final VoxelShape west  = box(0.0D,  0.0D, 5.0D,  5.0D,  5.0D, 11.0D);
-        final VoxelShape north = box(5.0D,  0.0D, 0.0D,  11.0D, 5.0D, 10.0D);
+        final VoxelShape east = box(11.0D, 0.0D, 5.0D, 16.0D, 5.0D, 11.0D);
+        final VoxelShape south = box(5.0D, 0.0D, 11.0D, 11.0D, 5.0D, 16.0D);
+        final VoxelShape west = box(0.0D, 0.0D, 5.0D, 5.0D, 5.0D, 11.0D);
+        final VoxelShape north = box(5.0D, 0.0D, 0.0D, 11.0D, 5.0D, 10.0D);
 
-        final VoxelShape[] directions = new VoxelShape[] {south, west, north, east};
+        final VoxelShape[] directions = new VoxelShape[]{south, west, north, east};
 
         for (int i = 0; i < SHAPES.length; i++)
         {
@@ -82,14 +79,15 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     {
         for (Direction dir : Direction.values())
         {
-            if (dir == Direction.UP) continue;
+            if (dir == Direction.UP)
+                continue;
 
             // When going down, allow >1 block distance
             byte maxDistance = dir == Direction.DOWN ? Byte.MAX_VALUE : 1;
 
             boolean isAdjacentConnectable = false;
 
-            for (byte i = 1; i < maxDistance+1; i++)
+            for (byte i = 1; i < maxDistance + 1; i++)
             {
                 BlockPos relative = pos.relative(dir, i);
                 BlockState blockState = level.getBlockState(relative);
@@ -99,8 +97,7 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
                 {
                     isAdjacentConnectable = true;
                     break;
-                }
-                else if (!blockState.isAir())
+                } else if (!blockState.isAir())
                 {
                     break;
                 }
@@ -117,11 +114,9 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
-        if (!level.isClientSide()) 
+        if (!level.isClientSide())
         {
-            level.getBlockEntity(pos, TFCCCBlockEntities.CHANNEL.get()).ifPresent(
-                channel -> channel.notifyBrokenLink(channel.getNumberOfFlows())
-            );
+            level.getBlockEntity(pos, TFCCCBlockEntities.CHANNEL.get()).ifPresent(channel -> channel.notifyBrokenLink(channel.getNumberOfFlows()));
         }
 
         return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
@@ -132,38 +127,26 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
-        if (!level.isClientSide()) 
+        if (!level.isClientSide())
         {
-            level.getBlockEntity(pos, TFCCCBlockEntities.CHANNEL.get()).ifPresent(
-                channel -> channel.notifyBrokenLink(channel.getNumberOfFlows())
-            );
+            level.getBlockEntity(pos, TFCCCBlockEntities.CHANNEL.get()).ifPresent(channel -> channel.notifyBrokenLink(channel.getNumberOfFlows()));
         }
 
         super.onBlockExploded(state, level, pos, explosion);
     }
 
-    public ChannelBlock(ExtendedProperties properties) 
+    public ChannelBlock(ExtendedProperties properties)
     {
         super(properties);
-        this.registerDefaultState(
-            this.defaultBlockState()
-            .setValue(EAST, false)
-            .setValue(SOUTH, false)
-            .setValue(WEST, false)
-            .setValue(NORTH, false)
-            .setValue(DOWN, false)
-            .setValue(TRIGGERED, false)
-            .setValue(WITH_METAL, false)
-        );
+        this.registerDefaultState(this.defaultBlockState().setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(NORTH, false)
+                .setValue(DOWN, false).setValue(TRIGGERED, false).setValue(WITH_METAL, false));
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
-        return SHAPES[(state.getValue(NORTH) ? 1 << Direction.NORTH.get2DDataValue() : 0) |
-            (state.getValue(EAST) ? 1 << Direction.EAST.get2DDataValue() : 0) |
-            (state.getValue(SOUTH) ? 1 << Direction.SOUTH.get2DDataValue() : 0) |
-            (state.getValue(WEST) ? 1 << Direction.WEST.get2DDataValue() : 0)];
+        return SHAPES[(state.getValue(NORTH) ? 1 << Direction.NORTH.get2DDataValue() : 0) | (state.getValue(EAST) ? 1 << Direction.EAST.get2DDataValue() : 0)
+                | (state.getValue(SOUTH) ? 1 << Direction.SOUTH.get2DDataValue() : 0) | (state.getValue(WEST) ? 1 << Direction.WEST.get2DDataValue() : 0)];
     }
 
     @Override
@@ -173,19 +156,23 @@ public class ChannelBlock extends ExtendedBlock implements EntityBlockExtension
     }
 
     @Override
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving)
+    {
         boolean flag = pLevel.hasNeighborSignal(pPos) || pLevel.hasNeighborSignal(pPos.above());
         boolean flag1 = pState.getValue(TRIGGERED);
-        if (flag && !flag1) {
+        if (flag && !flag1)
+        {
             activate(pLevel, pPos);
             pLevel.setBlock(pPos, pState.setValue(TRIGGERED, Boolean.valueOf(true)), 4);
-        } else if (!flag && flag1) {
+        } else if (!flag && flag1)
+        {
             pLevel.setBlock(pPos, pState.setValue(TRIGGERED, Boolean.valueOf(false)), 4);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder)
+    {
         pBuilder.add(EAST, SOUTH, WEST, NORTH, DOWN, TRIGGERED, WITH_METAL);
     }
 

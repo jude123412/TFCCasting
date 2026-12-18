@@ -1,14 +1,6 @@
 package com.ljuangbminecraft.tfcchannelcasting.mixin;
 
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
 import com.ljuangbminecraft.tfcchannelcasting.common.blocks.ChannelBlock;
-
 import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.CrucibleBlock;
@@ -25,15 +17,23 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Used to add states to render a connection between channels and crucibles
 @Mixin(value = CrucibleBlock.class, remap = false)
-public abstract class CrucibleBlockMixin extends DeviceBlock 
+public abstract class CrucibleBlockMixin extends DeviceBlock
 {
-    @Shadow @Final
+    @Shadow
+    @Final
     private static VoxelShape SHAPE;
 
-    public CrucibleBlockMixin(ExtendedProperties properties, InventoryRemoveBehavior removeBehavior) {
+    public CrucibleBlockMixin(ExtendedProperties properties, InventoryRemoveBehavior removeBehavior)
+    {
         super(properties, removeBehavior);
     }
 
@@ -46,14 +46,14 @@ public abstract class CrucibleBlockMixin extends DeviceBlock
 
     static
     {
-        final VoxelShape base  = SHAPE;
+        final VoxelShape base = SHAPE;
 
-        final VoxelShape east  = box(15.0D, 0.0D, 5.0D,  16.0D, 5.0D, 11.0D);
-        final VoxelShape south = box(5.0D,  0.0D, 15.0D, 11.0D, 5.0D, 16.0D);
-        final VoxelShape west  = box(0.0D,  0.0D, 5.0D,  1.0D,  5.0D, 11.0D);
-        final VoxelShape north = box(5.0D,  0.0D, 0.0D,  11.0D, 5.0D, 1.0D);
+        final VoxelShape east = box(15.0D, 0.0D, 5.0D, 16.0D, 5.0D, 11.0D);
+        final VoxelShape south = box(5.0D, 0.0D, 15.0D, 11.0D, 5.0D, 16.0D);
+        final VoxelShape west = box(0.0D, 0.0D, 5.0D, 1.0D, 5.0D, 11.0D);
+        final VoxelShape north = box(5.0D, 0.0D, 0.0D, 11.0D, 5.0D, 1.0D);
 
-        final VoxelShape[] directions = new VoxelShape[] {south, west, north, east};
+        final VoxelShape[] directions = new VoxelShape[]{south, west, north, east};
 
         for (int i = 0; i < SHAPES.length; i++)
         {
@@ -84,7 +84,7 @@ public abstract class CrucibleBlockMixin extends DeviceBlock
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void ChannelBlockConstructor(ExtendedProperties properties, CallbackInfo ci) 
+    private void ChannelBlockConstructor(ExtendedProperties properties, CallbackInfo ci)
     {
         this.registerDefaultState(this.defaultBlockState().setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(NORTH, false));
     }
@@ -92,10 +92,8 @@ public abstract class CrucibleBlockMixin extends DeviceBlock
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
-        return SHAPES[(state.getValue(NORTH) ? 1 << Direction.NORTH.get2DDataValue() : 0) |
-            (state.getValue(EAST) ? 1 << Direction.EAST.get2DDataValue() : 0) |
-            (state.getValue(SOUTH) ? 1 << Direction.SOUTH.get2DDataValue() : 0) |
-            (state.getValue(WEST) ? 1 << Direction.WEST.get2DDataValue() : 0)];
+        return SHAPES[(state.getValue(NORTH) ? 1 << Direction.NORTH.get2DDataValue() : 0) | (state.getValue(EAST) ? 1 << Direction.EAST.get2DDataValue() : 0)
+                | (state.getValue(SOUTH) ? 1 << Direction.SOUTH.get2DDataValue() : 0) | (state.getValue(WEST) ? 1 << Direction.WEST.get2DDataValue() : 0)];
     }
 
     @Override
@@ -105,8 +103,9 @@ public abstract class CrucibleBlockMixin extends DeviceBlock
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder)
+    {
         pBuilder.add(EAST, SOUTH, WEST, NORTH);
     }
-    
+
 }

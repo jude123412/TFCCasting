@@ -7,7 +7,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 
-public class TFCCCTags 
+public class TFCCCTags
 {
     public static class Blocks
     {
@@ -15,7 +15,7 @@ public class TFCCCTags
 
     public static class Fluids
     {
-        public static final TagKey<Fluid> USABLE_IN_HEART_MOLD  = create("usable_in_heart_mold");
+        public static final TagKey<Fluid> USABLE_IN_HEART_MOLD = create("usable_in_heart_mold");
 
         private static TagKey<Fluid> create(String id)
         {

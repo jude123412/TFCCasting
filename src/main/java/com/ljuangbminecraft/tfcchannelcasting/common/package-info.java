@@ -4,6 +4,5 @@
 package com.ljuangbminecraft.tfcchannelcasting.common;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-
 import net.minecraft.FieldsAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;

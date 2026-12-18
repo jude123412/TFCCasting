@@ -1,16 +1,14 @@
 package com.ljuangbminecraft.tfcchannelcasting.common.blocks;
 
-import java.util.Map;
-import java.util.Optional;
-
 import com.ljuangbminecraft.tfcchannelcasting.common.blockentities.MoldBlockEntity;
 import com.ljuangbminecraft.tfcchannelcasting.common.blockentities.TFCCCBlockEntities;
-
-import net.dries007.tfc.common.blocks.devices.IBellowsConsumer;
+import java.util.Map;
+import java.util.Optional;
 import net.dries007.tfc.common.blocks.DirectionPropertyBlock;
 import net.dries007.tfc.common.blocks.EntityBlockExtension;
 import net.dries007.tfc.common.blocks.ExtendedBlock;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
+import net.dries007.tfc.common.blocks.devices.IBellowsConsumer;
 import net.dries007.tfc.common.capabilities.MoldLike;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.Util;
@@ -38,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IBellowsConsumer
 {
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
-        .filter(facing -> facing.getKey().getAxis().isHorizontal()).collect(Util.toMap());
+            .filter(facing -> facing.getKey().getAxis().isHorizontal()).collect(Util.toMap());
 
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -59,8 +57,8 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
 
         return state;
     }
-    
-    public MoldBlock(ExtendedProperties properties) 
+
+    public MoldBlock(ExtendedProperties properties)
     {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(NORTH, false));
@@ -73,7 +71,8 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> pBuilder)
+    {
         pBuilder.add(EAST, SOUTH, WEST, NORTH);
     }
 
@@ -102,11 +101,9 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
-        if (!level.isClientSide()) 
+        if (!level.isClientSide())
         {
-            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(
-                channel -> channel.finishFlow()
-            );
+            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(channel -> channel.finishFlow());
         }
 
         return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
@@ -117,11 +114,9 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
     {
         // On destroy, notify source channel that all flows going through this
         // channel have been broken
-        if (!level.isClientSide()) 
+        if (!level.isClientSide())
         {
-            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(
-                channel -> channel.finishFlow()
-            );
+            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(channel -> channel.finishFlow());
         }
 
         super.onBlockExploded(state, level, pos, explosion);
@@ -136,20 +131,19 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
     {
-        return level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).map(
-            mold -> {
-                if (!mold.getOutputStack().isEmpty()) return 15;
+        return level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).map(mold -> {
+            if (!mold.getOutputStack().isEmpty())
+                return 15;
 
-                ItemStack moldStack = mold.getMoldStack();
-                MoldLike moldItem = MoldLike.get(moldStack);
-                if (moldItem != null)
-                {
-                    return 1 + 13 * moldItem.getFluidInTank(0).getAmount() / moldItem.getTankCapacity(0);
-                }
-
-                return 0;
+            ItemStack moldStack = mold.getMoldStack();
+            MoldLike moldItem = MoldLike.get(moldStack);
+            if (moldItem != null)
+            {
+                return 1 + 13 * moldItem.getFluidInTank(0).getAmount() / moldItem.getTankCapacity(0);
             }
-        ).orElse(0);
+
+            return 0;
+        }).orElse(0);
     }
 
     @Override
@@ -164,12 +158,10 @@ public class MoldBlock extends ExtendedBlock implements EntityBlockExtension, IB
     {
         if (newState.getBlock() != state.getBlock())
         {
-            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(
-                mold -> {
-                    Helpers.spawnItem(level, pos, mold.getInventory().getStackInSlot(MoldBlockEntity.MOLD_SLOT));
-                    Helpers.spawnItem(level, pos, mold.getInventory().getStackInSlot(MoldBlockEntity.OUTPUT_SLOT));
-                }
-            );
+            level.getBlockEntity(pos, TFCCCBlockEntities.MOLD_TABLE.get()).ifPresent(mold -> {
+                Helpers.spawnItem(level, pos, mold.getInventory().getStackInSlot(MoldBlockEntity.MOLD_SLOT));
+                Helpers.spawnItem(level, pos, mold.getInventory().getStackInSlot(MoldBlockEntity.OUTPUT_SLOT));
+            });
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }
